@@ -8,7 +8,7 @@ import "./QuestButton.css";
 
 import { Flex } from "@components/Flex";
 import { QuestsStore } from "../stores";
-import { completingQuest } from "../index";
+import { completingQuest } from "..";
 import { findComponentByCodeLazy } from "@webpack";
 import { NavigationRouter, Tooltip, useEffect, useState } from "@webpack/common";
 import { SVGProps } from "react";

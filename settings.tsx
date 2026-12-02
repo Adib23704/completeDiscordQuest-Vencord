@@ -56,6 +56,8 @@ export default definePluginSettings({
         description: "Farm ACHIEVEMENT_IN_ACTIVITY quests automatically (see caution below).",
         default: false,
         onChange: requestQuestRefresh,
+        disabled: true,
+        caution: "This option is disabled by default because it can be considered cheating and may result in a ban. Use at your own risk."
     },
     farmRewardCodes: {
         type: OptionType.BOOLEAN,
