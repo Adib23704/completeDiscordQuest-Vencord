@@ -5,139 +5,139 @@
  */
 
 interface QuestData {
-    key: string;
-    value: QuestValue;
+  key: string;
+  value: QuestValue;
 }
 
 interface QuestValue {
-    id: string;
-    preview: boolean;
-    config: Config;
-    userStatus: UserStatus | null;
-    targetedContent: any[];
+  id: string;
+  preview: boolean;
+  config: Config;
+  userStatus: UserStatus | null;
+  targetedContent: any[];
 }
 
 interface UserStatus {
-    userId: string;
-    questId: string;
-    enrolledAt: string;
-    completedAt: string;
-    claimedAt: string;
-    claimedTier: null;
-    lastStreamHeartbeatAt: null;
-    streamProgressSeconds: number;
-    dismissedQuestContent: number;
-    progress: Progress;
+  userId: string;
+  questId: string;
+  enrolledAt: string;
+  completedAt: string;
+  claimedAt: string;
+  claimedTier: null;
+  lastStreamHeartbeatAt: null;
+  streamProgressSeconds: number;
+  dismissedQuestContent: number;
+  progress: Progress;
 }
 
 interface Progress {
-    [taskName: string]: PLAYONDESKTOP2 | undefined;
+  [taskName: string]: PLAYONDESKTOP2 | undefined;
 }
 
 interface PLAYONDESKTOP2 {
-    eventName: string;
-    value: number;
-    updatedAt: string;
-    completedAt: string;
-    heartbeat: Heartbeat;
+  eventName: string;
+  value: number;
+  updatedAt: string;
+  completedAt: string;
+  heartbeat: Heartbeat;
 }
 
 interface Heartbeat {
-    lastBeatAt: string;
-    expiresAt: null;
+  lastBeatAt: string;
+  expiresAt: null;
 }
 
 interface Config {
-    id: string;
-    configVersion: number;
-    startsAt: string;
-    expiresAt: string;
-    features: number[];
-    application?: Application | null;
-    assets: Assets;
-    colors: Colors;
-    messages: Messages;
-    taskConfig?: TaskConfig | null;
-    taskConfigV2?: TaskConfigV2 | null;
-    rewardsConfig: RewardsConfig;
-    sharePolicy: string;
+  id: string;
+  configVersion: number;
+  startsAt: string;
+  expiresAt: string;
+  features: number[];
+  application?: Application | null;
+  assets: Assets;
+  colors: Colors;
+  messages: Messages;
+  taskConfig?: TaskConfig | null;
+  taskConfigV2?: TaskConfigV2 | null;
+  rewardsConfig: RewardsConfig;
+  sharePolicy: string;
 }
 
 interface RewardsConfig {
-    assignmentMethod: number;
-    rewards: Reward[];
-    rewardsExpireAt: string;
-    platforms: number[];
+  assignmentMethod: number;
+  rewards: Reward[];
+  rewardsExpireAt: string;
+  platforms: number[];
 }
 
 interface Reward {
-    type: number;
-    skuId: string;
-    messages: Messages2;
-    orbQuantity: number;
+  type: number;
+  skuId: string;
+  messages: Messages2;
+  orbQuantity: number;
 }
 
 interface Messages2 {
-    redemptionInstructionsByPlatform: RedemptionInstructionsByPlatform;
-    name: string;
-    nameWithArticle: string;
+  redemptionInstructionsByPlatform: RedemptionInstructionsByPlatform;
+  name: string;
+  nameWithArticle: string;
 }
 
 interface RedemptionInstructionsByPlatform {
-    "0": string;
+  "0": string;
 }
 
 interface TaskConfig {
-    tasks: Tasks;
-    joinOperator: string;
+  tasks: Tasks;
+  joinOperator: string;
 }
 
 interface TaskConfigV2 {
-    tasks: Tasks;
-    joinOperator: string;
+  tasks: Tasks;
+  joinOperator: string;
 }
 
 interface Tasks {
-    [taskName: string]: PLAYONDESKTOP | undefined;
+  [taskName: string]: PLAYONDESKTOP | undefined;
 }
 
 interface PLAYONDESKTOP {
-    type: string;
-    target: number;
-    applications?: Application[];
+  type: string;
+  target: number;
+  applications?: Application[];
 }
 
 interface Messages {
-    questName: string;
-    gameTitle: string;
-    gamePublisher: string;
+  questName: string;
+  gameTitle: string;
+  gamePublisher: string;
 }
 
 interface Colors {
-    primary: string;
-    secondary: string;
+  primary: string;
+  secondary: string;
 }
 
 interface Assets {
-    hero: string;
-    heroVideo: string;
-    questBarHero: string;
-    questBarHeroVideo: string;
-    gameTile: string;
-    logotype: string;
+  hero: string;
+  heroVideo: string;
+  questBarHero: string;
+  questBarHeroVideo: string;
+  gameTile: string;
+  logotype: string;
 }
 
 interface Application {
-    id: string;
-    name: string;
-    link: string;
+  id: string;
+  name: string;
+  link: string;
 }
 
 interface QuestAction {
-    questContent: number;
-    questContentCTA: string;
-    questContentPosition?: number;
-    questContentRowIndex?: number;
-    sourceQuestContent: number;
-    sourceQuestContentCTA?: string;
+  questContent: number;
+  questContentCTA: string;
+  questContentPosition?: number;
+  questContentRowIndex?: number;
+  sourceQuestContent: number;
+  sourceQuestContentCTA?: string;
 }

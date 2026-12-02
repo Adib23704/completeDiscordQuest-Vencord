@@ -7,9 +7,9 @@
 let refreshQuests: (() => void) | undefined;
 
 export function setRefreshQuestsHandler(handler?: () => void) {
-    refreshQuests = handler;
+  refreshQuests = handler;
 }
 
 export function requestQuestRefresh() {
-    refreshQuests?.();
+  refreshQuests?.();
 }
