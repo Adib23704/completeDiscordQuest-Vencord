@@ -25,7 +25,6 @@ function taskEntries(tasks: TaskCollection | null | undefined): Array<[string, T
   return Object.entries(tasks);
 }
 
-/** Prefer Discord's current taskConfigV2 whenever it contains tasks. */
 export function selectQuestTaskConfig(config: Config): TaskConfigLike | null {
   const current = config.taskConfigV2;
   if (current && taskEntries(current.tasks).length > 0) return current;

@@ -57,7 +57,6 @@ async function discoverAriseMetadata(appId: string): Promise<AriseMetadata | nul
       return null;
     }
   })().then(metadata => {
-    // A temporary network failure must not permanently select the legacy format.
     if (!metadata) metadataCache.delete(appId);
     return metadata;
   });

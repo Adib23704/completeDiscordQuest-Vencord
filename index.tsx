@@ -60,7 +60,7 @@ export default definePlugin({
         replace: "$&$self.renderQuestButtonSettingsBar(),"
       }
     },
-    { // PTB Experimental
+    {
       find: "\"innerRef\",\"navigate\",\"onClick\"",
       replacement: {
         match: /(\i).createElement\("a",(\i)\)/,
@@ -117,7 +117,6 @@ export default definePlugin({
     if (settings.store.showQuestsButtonBadges && typeof questButton === "string" && questButton === "quests") {
       return (<QuestsCount />);
     }
-    // Experiment
     if (settings.store.showQuestsButtonBadges && questButton?.href?.startsWith("/quest-home")
       && Array.isArray(questButton?.children) && questButton.children.findIndex(child => child?.type === QuestsCount) === -1) {
       questButton.children.push(<QuestsCount />);
@@ -189,9 +188,6 @@ function updateQuests(retryStopped = false) {
       completeQuest(quest);
     }
   }
-  /* console.log("Available quests updated:", availableQuests);
-  console.log("Acceptable quests updated:", acceptableQuests);
-  console.log("Completable quests updated:", completableQuests); */
 }
 
 function acceptQuest(quest: QuestValue) {
@@ -445,8 +441,6 @@ function completeQuest(quest: QuestValue) {
         const completeAchievement = async () => {
           let achievementDone = false;
 
-          // Phase 1: Try heartbeat spoof (works for some quests; most ACHIEVEMENT_IN_ACTIVITY
-          // quests will return 403 and fall through to Phase 2 immediately).
           if (achievementKey) {
             const beat = { stream_key: achievementKey, application_id: String(applicationId || ""), terminal: false };
             let cur = getQuestTaskProgress(quest.userStatus, taskName);
@@ -495,7 +489,6 @@ function completeQuest(quest: QuestValue) {
             }
           }
 
-          // Phase 2: If heartbeat didn't finish, try Discord Says OAuth bypass
           if (!achievementDone && isAchievementRunActive(quest.id, achievementRun)) {
             if (!settings.store.farmAchievement) {
               console.warn(`[Achievement] OAuth bypass is off in settings; skipping "${questName}". Enable 'Farm Achievement' to allow this.`);
@@ -540,11 +533,6 @@ function completeQuest(quest: QuestValue) {
   }
 }
 
-/**
- * Build a stream key for heartbeat spoofing.
- * Uses the current user's ID as the owner, and picks the first available
- * DM channel or guild voice channel.
- */
 function getStreamKey(): string | null {
   try {
     const ownerId = UserStore.getCurrentUser()?.id;
@@ -568,16 +556,6 @@ function getStreamKey(): string | null {
   }
 }
 
-/**
- * OAuth2 → discordsays.com bypass for ACHIEVEMENT_IN_ACTIVITY.
- * Flow:
- *   1) Snapshot existing OAuth grants for the app
- *   2) /oauth2/authorize the quest's app (returns code in location URL)
- *   3) /applications/{appId}/proxy-tickets (returns proxy ticket)
- *   4) POST {appId}.discordsays.com/.proxy/acf/authorize {code} → DS token
- *   5) POST {appId}.discordsays.com/.proxy/acf/quest/progress {progress: target}
- *   6) Revoke only the grant we created
- */
 async function bypassAchievement(questId: string, appId: string, target: number, accountId: string | null, runToken: symbol): Promise<boolean> {
   if (!accountId) {
     console.warn("[Achievement] Discord account identity is unavailable; refusing to create an OAuth grant.");
@@ -607,15 +585,12 @@ async function bypassAchievement(questId: string, appId: string, target: number,
 
   if (!canContinue("before waiting for the OAuth lock")) return false;
 
-  // Serialize flows for the same account and app so an older run cannot revoke
-  // a grant created by a newer run while cleaning up its snapshot.
   const releaseOAuthLock = await acquireAchievementOAuthLock(`${accountId}:${appId}`);
   let preGrantIds: Set<string> | undefined;
   let authorizationStarted = false;
   try {
     if (!canContinue("after waiting for the OAuth lock")) return false;
 
-    // Snapshot grants before authorizing so cleanup only revokes what we create
     try {
       const before: any = await RestAPI.get({ url: "/oauth2/tokens" });
       if (!canContinue("after the grant snapshot")) return false;
@@ -629,7 +604,6 @@ async function bypassAchievement(questId: string, appId: string, target: number,
 
     if (!canContinue("before authorization")) return false;
 
-    // Step 1: Authorize the quest app
     const authorization = RestAPI.post({
       url: "/oauth2/authorize",
       query: {
@@ -652,7 +626,6 @@ async function bypassAchievement(questId: string, appId: string, target: number,
     const authCode = new URL(location).searchParams.get("code");
     if (!authCode) throw new Error("no code in authorize location");
 
-    // Step 2: Get proxy ticket
     const ticketRes: any = await RestAPI.post({ url: `/applications/${appId}/proxy-tickets`, body: {} });
     if (!canContinue("after the proxy ticket request")) return false;
     const proxyTicket: string | undefined = ticketRes?.body?.ticket;
@@ -660,7 +633,6 @@ async function bypassAchievement(questId: string, appId: string, target: number,
 
     const referrer = `https://${appId}.discordsays.com/?instance_id=example-cl-instance&platform=desktop&discord_proxy_ticket=${encodeURIComponent(proxyTicket)}`;
 
-    // Step 3: Authorize with Discord Says (via native IPC to bypass CSP)
     const dsAuthRes = await Native.discordsaysAuthorize({ appId, questId, authCode, referrer });
     if (!canContinue("after Discord Says authorization")) return false;
     if (!dsAuthRes.ok) {
@@ -673,7 +645,6 @@ async function bypassAchievement(questId: string, appId: string, target: number,
     catch { throw new Error("discordsays returned non-JSON: " + String(dsAuthRes.body).slice(0, 120)); }
     if (!dsToken) throw new Error("no discordsays token");
 
-    // Step 4: Report progress
     const progRes = await Native.discordsaysProgress({ appId, questId, token: dsToken, target, referrer });
     if (!canContinue("after reporting achievement progress")) return false;
     if (!progRes.ok) {
@@ -696,7 +667,6 @@ async function bypassAchievement(questId: string, appId: string, target: number,
     console.error("[Achievement] OAuth bypass failed:", e?.message ?? e);
     return false;
   } finally {
-    // Cleanup: revoke only the grant we created, and never touch a different account.
     if (preGrantIds && authorizationStarted) {
       try {
         const cleanup = await cleanupCreatedOAuthGrants({

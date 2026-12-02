@@ -11,7 +11,6 @@ interface OAuthGrant {
 
 export type OAuthCleanupStatus = "cleaned" | "account-changed" | "account-unavailable";
 
-/** Revoke only grants created by this flow, and never touch a different account's grants. */
 export async function cleanupCreatedOAuthGrants(options: {
   accountId: string;
   appId: string;
